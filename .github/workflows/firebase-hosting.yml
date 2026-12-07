@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,14 +14,27 @@ permissions:
 
 jobs:
   deploy_preview:
-    if: github.event_name == 'pull_request' && secrets.FIREBASE_SERVICE_ACCOUNT_STATUS_MK != ''
+    if: github.event_name == 'pull_request'
     name: Deploy PR Preview
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check Firebase service account secret
+        id: check_secret
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_STATUS_MK }}
+        run: |
+          if [ -n "$SA" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::FIREBASE_SERVICE_ACCOUNT_STATUS_MK secret is not set; skipping preview deploy."
+          fi
+
       - name: Deploy preview to Firebase Hosting
+        if: steps.check_secret.outputs.configured == 'true'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
@@ -28,14 +42,27 @@ jobs:
           projectId: status-mk
 
   deploy_live:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.FIREBASE_SERVICE_ACCOUNT_STATUS_MK != ''
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     name: Deploy Live (status-mk.web.app)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check Firebase service account secret
+        id: check_secret
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_STATUS_MK }}
+        run: |
+          if [ -n "$SA" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::FIREBASE_SERVICE_ACCOUNT_STATUS_MK secret is not set; skipping live deploy."
+          fi
+
       - name: Deploy live to Firebase Hosting
+        if: steps.check_secret.outputs.configured == 'true'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
