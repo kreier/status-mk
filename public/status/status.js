@@ -97,8 +97,15 @@ function renderTimeline90(historyData) {
 
   const days = historyData?.history || [];
   ratePill.textContent = historyData?.overall_rate_formatted
-    ? `Overall: ${historyData.overall_rate_formatted}`
+    ? `90-Day Rate: ${historyData.overall_rate_formatted}`
     : "—";
+
+  const badTotal = historyData?.total_bad_shutdowns ?? 0;
+  const incidentsPill = document.getElementById("timeline-incidents-pill");
+  if (incidentsPill) {
+    incidentsPill.className = `pill${badTotal > 0 ? " warn" : " ok"}`;
+    incidentsPill.textContent = `${badTotal} bad ${badTotal === 1 ? "shutdown" : "shutdowns"}`;
+  }
 
   if (days.length > 0) {
     document.getElementById("timeline-range").textContent =
@@ -140,6 +147,11 @@ function renderHeatmap365(historyData) {
   ratePill.textContent = historyData?.overall_rate_formatted
     ? `Overall: ${historyData.overall_rate_formatted}`
     : "—";
+
+  const yearsPill = document.getElementById("heatmap-years-pill");
+  if (yearsPill && Array.isArray(historyData?.years) && historyData.years.length > 0) {
+    yearsPill.textContent = `Years: ${historyData.years.join(", ")}`;
+  }
 
   for (const day of days) {
     let cls = "heat-cell";
@@ -238,7 +250,9 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.classList.add("active");
 
     ["overview", "timeline", "heatmap", "tuptime"].forEach((name) => {
-      document.getElementById(`tab-${name}`).classList.toggle("hidden", name !== target);
+      document
+        .getElementById(`tab-${name}`)
+        .classList.toggle("hidden", target !== "all" && name !== target);
     });
   });
 });

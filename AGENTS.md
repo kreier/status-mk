@@ -21,6 +21,8 @@ Key goals:
 ├── AGENTS.md                      # Agent instructions & repository conventions
 ├── README.md                      # Human-facing project overview
 ├── docs/
+│   ├── pages/
+│   │   └── index.html             # Project info site for kreier.github.io/status-mk
 │   └── adr/                       # Architecture Decision Records (MADR-lite)
 │       ├── README.md
 │       ├── 0001-static-site-on-firebase-hosting.md
@@ -42,7 +44,8 @@ Key goals:
 └── .github/
     └── workflows/
         ├── ci.yml                 # Static validation (HTML/JSON/JS/ADR checks)
-        └── firebase-hosting.yml   # Deploy to Firebase Hosting (live on main, preview on PR)
+        ├── firebase-hosting.yml   # Deploy to Firebase Hosting (live on main, preview on PR)
+        └── pages.yml              # Publish docs/pages/ to kreier.github.io/status-mk
 ```
 
 ## Common Tasks & Conventions

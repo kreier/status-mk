@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>status-mk · Project Information</title>
+    <meta
+      name="description"
+      content="Project documentation and architecture overview for kreier/status-mk (https://status-mk.web.app)."
+    />
+    <style>
+      :root {
+        --bg: #0b0f17;
+        --card: rgba(17, 24, 39, 0.82);
+        --border: rgba(148, 163, 184, 0.16);
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+        --indigo: #818cf8;
+        --ok: #10b981;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+        background: var(--bg);
+        background-image: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(56, 189, 248, 0.14), transparent);
+        color: var(--text);
+        line-height: 1.6;
+      }
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        background: rgba(148, 163, 184, 0.12);
+        padding: 0.12rem 0.35rem;
+        border-radius: 5px;
+        font-size: 0.9em;
+      }
+      .wrap { max-width: 960px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.25rem 0.7rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--accent);
+        background: rgba(56, 189, 248, 0.12);
+        border: 1px solid rgba(56, 189, 248, 0.3);
+      }
+      h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); margin: 0.75rem 0 0.5rem; letter-spacing: -0.03em; }
+      h2 { font-size: 1.25rem; margin: 2.25rem 0 0.85rem; letter-spacing: -0.015em; }
+      .lead { color: var(--muted); font-size: 1.05rem; max-width: 68ch; margin: 0 0 1.4rem; }
+      .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 2rem; }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.6rem 1.05rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.92rem;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, var(--accent), var(--indigo));
+        border-color: transparent;
+        color: #fff;
+      }
+      .btn:hover { text-decoration: none; filter: brightness(1.1); }
+      .grid {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.15rem 1.25rem;
+      }
+      .card h3 { margin: 0 0 0.4rem; font-size: 1.02rem; }
+      .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+      ul { padding-left: 1.2rem; color: var(--muted); }
+      li { margin: 0.35rem 0; }
+      footer {
+        margin-top: 3rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.85rem;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <span class="pill">kreier.github.io/status-mk</span>
+      <h1>status-mk</h1>
+      <p class="lead">
+        Zero-build static portal hosted on <a href="https://status-mk.web.app">status-mk.web.app</a>
+        (Firebase Hosting) fronting an experimental Google Cloud <code>e2-micro</code> VM
+        (2 vCPUs, 1 GB RAM) running Caddy and the
+        <a href="https://github.com/kreier/status">kreier/status</a> Docker container.
+      </p>
+
+      <div class="actions">
+        <a class="btn btn-primary" href="https://status-mk.web.app/">Open status-mk.web.app</a>
+        <a class="btn" href="https://status-mk.web.app/status">Live /status Dashboard</a>
+        <a class="btn" href="https://status-mk.web.app/workflows">CI/CD Workflows</a>
+        <a class="btn" href="https://github.com/kreier/status-mk">GitHub Repository</a>
+      </div>
+
+      <h2>Architecture</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Firebase Hosting Portal</h3>
+          <p>
+            Static HTML5, CSS3, and ES modules in <code>public/</code> with
+            <code>cleanUrls: true</code>. Links and VM settings are centralized in
+            <code>public/config.js</code>.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Live /status Telemetry</h3>
+          <p>
+            Fetches JSON over HTTPS + CORS from
+            <a href="https://35.212.217.31.sslip.io/status/api/status">35.212.217.31.sslip.io/status/api</a>,
+            rendering host metrics, a 90-day timeline, an annual heatmap, and <code>tuptime</code> boot records.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Agentic Repository &amp; CI/CD</h3>
+          <p>
+            Includes <code>AGENTS.md</code>, Architecture Decision Records in
+            <code>docs/adr/</code>, static validation CI, Firebase Hosting deploy, and this GitHub Pages site.
+          </p>
+        </div>
+      </div>
+
+      <h2>Architecture Decision Records (ADRs)</h2>
+      <ul>
+        <li>
+          <a href="https://github.com/kreier/status-mk/blob/main/docs/adr/0001-static-site-on-firebase-hosting.md">
+            ADR-0001: Static Site on Firebase Hosting Without a Build Step
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/kreier/status-mk/blob/main/docs/adr/0002-client-side-api-consumption-with-sslip-io.md">
+            ADR-0002: Client-Side API Consumption via sslip.io HTTPS and CORS
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/kreier/status-mk/blob/main/docs/adr/0003-agentic-repository-structure.md">
+            ADR-0003: Agentic Repository Structure and Centralized Configuration
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/kreier/status-mk/blob/main/docs/adr/0004-github-actions-ci-cd-and-workflow-site.md">
+            ADR-0004: GitHub Actions CI/CD and Informative Workflow Site
+          </a>
+        </li>
+      </ul>
+
+      <h2>Quick Links</h2>
+      <ul>
+        <li>Direct VM status page: <a href="https://35.212.217.31.sslip.io/status/">https://35.212.217.31.sslip.io/status/</a></li>
+        <li>Agent instructions: <a href="https://github.com/kreier/status-mk/blob/main/AGENTS.md">AGENTS.md</a></li>
+        <li>Upstream container: <a href="https://github.com/kreier/status">github.com/kreier/status</a></li>
+      </ul>
+
+      <footer>
+        <span>Published via GitHub Pages · <code>.github/workflows/pages.yml</code></span>
+        <span><a href="https://status-mk.web.app">status-mk.web.app</a></span>
+      </footer>
+    </main>
+  </body>
+</html>

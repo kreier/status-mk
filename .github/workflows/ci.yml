@@ -35,7 +35,7 @@ jobs:
         run: |
           for file in AGENTS.md README.md firebase.json .firebaserc \
             public/index.html public/status/index.html public/workflows/index.html \
-            docs/adr/README.md; do
+            docs/pages/index.html docs/adr/README.md; do
             test -f "$file" || { echo "Missing required file: $file"; exit 1; }
           done
 

@@ -96,7 +96,7 @@
           <span class="section-meta">Defined in <code>.github/workflows/</code></span>
         </div>
 
-        <div class="grid-2">
+        <div class="grid">
           <div class="card">
             <div class="card-top">
               <h3 class="card-title">CI Validation</h3>
@@ -124,6 +124,21 @@
             <div class="card-foot">
               <span class="mono">Secret: FIREBASE_SERVICE_ACCOUNT_STATUS_MK</span>
               <span>Auto-deploy</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-top">
+              <h3 class="card-title">GitHub Pages Project Info</h3>
+              <span class="pill accent mono">pages.yml</span>
+            </div>
+            <p class="card-desc">
+              Publishes the project overview and ADR links in <code>docs/pages/</code> to
+              <code>https://kreier.github.io/status-mk</code> on pushes to <code>main</code>.
+            </p>
+            <div class="card-foot">
+              <span class="mono">Target: kreier.github.io/status-mk</span>
+              <span>GitHub Pages</span>
             </div>
           </div>
         </div>

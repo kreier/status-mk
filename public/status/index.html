@@ -64,14 +64,17 @@
 
       <div class="section-header">
         <div class="tabs" role="tablist" aria-label="Status views">
-          <button class="tab-btn active" data-tab="overview" role="tab" type="button">
+          <button class="tab-btn active" data-tab="all" role="tab" type="button">
+            All Views
+          </button>
+          <button class="tab-btn" data-tab="overview" role="tab" type="button">
             Overview
           </button>
           <button class="tab-btn" data-tab="timeline" role="tab" type="button">
             90-Day Timeline
           </button>
           <button class="tab-btn" data-tab="heatmap" role="tab" type="button">
-            52-Week Grid
+            Heatmap
           </button>
           <button class="tab-btn" data-tab="tuptime" role="tab" type="button">
             Boot History
@@ -81,7 +84,7 @@
       </div>
 
       <!-- Tab: Overview -->
-      <section id="tab-overview" class="grid-2">
+      <section id="tab-overview" class="grid-2" style="margin-bottom: 1rem">
         <div class="card">
           <h3 class="card-title" style="margin-bottom: 0.75rem">Host &amp; System</h3>
           <dl class="kv-list" id="kv-system"></dl>
@@ -94,10 +97,13 @@
       </section>
 
       <!-- Tab: 90-Day Timeline -->
-      <section id="tab-timeline" class="card hidden">
-        <div class="card-top" style="margin-bottom: 0.75rem">
-          <h3 class="card-title">90-Day Availability Timeline</h3>
-          <span class="pill accent" id="timeline-rate-pill">—</span>
+      <section id="tab-timeline" class="card" style="margin-bottom: 1rem">
+        <div class="card-top" style="margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem">
+          <h3 class="card-title">90-Day Continuous Timeline</h3>
+          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap">
+            <span class="pill accent" id="timeline-rate-pill">—</span>
+            <span class="pill" id="timeline-incidents-pill">0 incidents</span>
+          </div>
         </div>
         <div class="timeline-bars" id="timeline-bars"></div>
         <div class="timeline-legend">
@@ -107,22 +113,25 @@
       </section>
 
       <!-- Tab: 52-Week Grid -->
-      <section id="tab-heatmap" class="card hidden">
-        <div class="card-top" style="margin-bottom: 0.75rem">
-          <h3 class="card-title">Annual Availability Grid (365 Days)</h3>
-          <span class="pill accent" id="heatmap-rate-pill">—</span>
+      <section id="tab-heatmap" class="card" style="margin-bottom: 1rem">
+        <div class="card-top" style="margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem">
+          <h3 class="card-title">Annual Availability Heatmap</h3>
+          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap">
+            <span class="pill accent" id="heatmap-rate-pill">—</span>
+            <span class="pill" id="heatmap-years-pill">365 days</span>
+          </div>
         </div>
         <div class="heatmap-wrap">
           <div class="heatmap-grid" id="heatmap-grid"></div>
         </div>
         <div class="timeline-legend" style="margin-top: 0.75rem">
-          <span>Green = 99–100% · Amber = Partial · Red = Bad shutdown · Gray = Unrecorded</span>
+          <span>Green = 100% / ≥95% · Amber = Restart / Partial · Red = Bad shutdown · Gray = Unrecorded</span>
           <span id="heatmap-hover-detail">Hover a cell to inspect date</span>
         </div>
       </section>
 
       <!-- Tab: Boot History -->
-      <section id="tab-tuptime" class="card hidden">
+      <section id="tab-tuptime" class="card">
         <div class="card-top" style="margin-bottom: 0.75rem">
           <h3 class="card-title">Tuptime Boot Records</h3>
           <span class="pill" id="tuptime-count-pill">0 entries</span>
