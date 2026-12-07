@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GitHub Actions Workflows · status-mk.web.app</title>
+    <meta
+      name="description"
+      content="Informative CI/CD workflow architecture, validation checks, and live GitHub Actions run history for status-mk."
+    />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <header id="site-header" class="site-header"></header>
+
+    <main class="container">
+      <section class="hero">
+        <div class="hero-eyebrow">
+          <span class="pill accent">
+            <span class="dot"></span>
+            <span>GitHub Actions CI/CD</span>
+          </span>
+          <span class="pill mono" id="wf-repo-pill">kreier/status-mk</span>
+        </div>
+
+        <h1>CI/CD &amp; Workflow Architecture</h1>
+        <p class="hero-sub">
+          Every push and pull request runs automated static validation before deploying to
+          Firebase Hosting. Live workflow metadata and recent runs are fetched directly from the
+          public GitHub REST API.
+        </p>
+
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="btn-wf-refresh" type="button">
+            Refresh Runs
+          </button>
+          <a
+            class="btn"
+            id="btn-wf-github"
+            href="https://github.com/kreier/status-mk/actions"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open in GitHub Actions ↗
+          </a>
+        </div>
+      </section>
+
+      <div id="wf-notice" class="notice hidden" role="status"></div>
+
+      <section aria-labelledby="pipeline-heading">
+        <div class="section-header">
+          <h2 id="pipeline-heading">Delivery Pipeline</h2>
+          <span class="section-meta">Zero-build static deployment</span>
+        </div>
+
+        <div class="pipeline">
+          <div class="pipeline-step">
+            <div class="pipeline-num">STAGE 01 · CI</div>
+            <div class="pipeline-title">Validate Static Assets</div>
+            <p class="pipeline-desc">
+              Checks JSON syntax (<code>firebase.json</code>, <code>.firebaserc</code>), JS syntax
+              via <code>node --check</code>, required pages, and ADR index consistency.
+            </p>
+          </div>
+          <div class="pipeline-step">
+            <div class="pipeline-num">STAGE 02 · PR</div>
+            <div class="pipeline-title">Preview Channel</div>
+            <p class="pipeline-desc">
+              Pull requests deploy an ephemeral Firebase Hosting preview URL so UI and link changes
+              can be reviewed before merging.
+            </p>
+          </div>
+          <div class="pipeline-step">
+            <div class="pipeline-num">STAGE 03 · MAIN</div>
+            <div class="pipeline-title">Firebase Deploy</div>
+            <p class="pipeline-desc">
+              Merges to <code>main</code> publish <code>public/</code> to the live channel using
+              <code>FirebaseExtended/action-hosting-deploy</code>.
+            </p>
+          </div>
+          <div class="pipeline-step">
+            <div class="pipeline-num">STAGE 04 · LIVE</div>
+            <div class="pipeline-title">status-mk.web.app</div>
+            <p class="pipeline-desc">
+              Global CDN serves <code>/</code>, <code>/status</code>, and <code>/workflows</code>,
+              while <code>/status</code> queries the e2-micro VM over HTTPS + CORS.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="defs-heading">
+        <div class="section-header">
+          <h2 id="defs-heading">Repository Workflows</h2>
+          <span class="section-meta">Defined in <code>.github/workflows/</code></span>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-top">
+              <h3 class="card-title">CI Validation</h3>
+              <span class="pill accent mono">ci.yml</span>
+            </div>
+            <p class="card-desc">
+              Runs on every push and pull request. Verifies JSON configs, JavaScript module syntax,
+              presence of <code>AGENTS.md</code> and core HTML entrypoints, and ADR index links.
+            </p>
+            <div class="card-foot">
+              <span class="mono">Triggers: push, pull_request</span>
+              <span>No secrets required</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-top">
+              <h3 class="card-title">Firebase Hosting Deploy</h3>
+              <span class="pill ok mono">firebase-hosting.yml</span>
+            </div>
+            <p class="card-desc">
+              Deploys PR preview channels on pull requests and publishes to the live
+              <code>status-mk</code> channel on pushes to <code>main</code>.
+            </p>
+            <div class="card-foot">
+              <span class="mono">Secret: FIREBASE_SERVICE_ACCOUNT_STATUS_MK</span>
+              <span>Auto-deploy</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="runs-heading">
+        <div class="section-header">
+          <h2 id="runs-heading">Recent Workflow Runs</h2>
+          <span class="section-meta" id="wf-last-updated">Loading from GitHub API…</span>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Workflow</th>
+                  <th>Status</th>
+                  <th>Branch</th>
+                  <th>Event</th>
+                  <th>Commit</th>
+                  <th>Started</th>
+                </tr>
+              </thead>
+              <tbody id="wf-runs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="site-footer" class="site-footer"></footer>
+
+    <script type="module" src="/workflows/workflows.js"></script>
+  </body>
+</html>

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>status-mk · Google Cloud e2-micro Portal</title>
+    <meta
+      name="description"
+      content="Landing portal and live telemetry dashboard for the experimental Google Cloud e2-micro VM at status-mk.web.app."
+    />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <header id="site-header" class="site-header"></header>
+
+    <main class="container">
+      <section class="hero">
+        <div class="hero-eyebrow">
+          <span class="pill accent">
+            <span class="dot"></span>
+            <span>status-mk.web.app</span>
+          </span>
+          <span class="pill" id="hero-vm-badge">e2-micro · 35.212.217.31</span>
+        </div>
+
+        <h1>Experimental e2-micro Node &amp; Telemetry Portal</h1>
+        <p class="hero-sub" id="hero-desc">
+          Static Firebase Hosting portal fronting a Google Cloud e2-micro VM running Caddy and the
+          <code>kreier/status</code> Docker service.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/status">Open Live /status Dashboard</a>
+          <a class="btn" href="/workflows">GitHub Actions Workflows</a>
+          <a
+            class="btn"
+            id="hero-repo-btn"
+            href="https://github.com/kreier/status-mk"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View Repository
+          </a>
+        </div>
+      </section>
+
+      <section aria-labelledby="snapshot-heading">
+        <div class="section-header">
+          <h2 id="snapshot-heading">Live Node Snapshot</h2>
+          <span class="section-meta" id="snapshot-source">Connecting to VM API…</span>
+        </div>
+
+        <div class="grid-4" id="snapshot-grid">
+          <div class="card">
+            <div class="stat-label">Host / OS</div>
+            <div class="stat-value" id="snap-os">—</div>
+            <div class="stat-sub mono" id="snap-arch">Loading…</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Current Uptime</div>
+            <div class="stat-value" id="snap-uptime">—</div>
+            <div class="stat-sub mono" id="snap-kernel">Loading…</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Lifetime Availability</div>
+            <div class="stat-value" id="snap-rate">—</div>
+            <div class="stat-sub" id="snap-life">Loading…</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Service Version</div>
+            <div class="stat-value" id="snap-version">—</div>
+            <div class="stat-sub" id="snap-updates">Checking updates…</div>
+          </div>
+        </div>
+      </section>
+
+      <div id="links-container"></div>
+    </main>
+
+    <footer id="site-footer" class="site-footer"></footer>
+
+    <script type="module">
+      import { SITE_CONFIG } from "/config.js";
+      import {
+        el,
+        clear,
+        getApiBase,
+        fetchJson,
+        renderHeader,
+        renderFooter,
+      } from "/assets/app.js";
+
+      renderHeader("/");
+      renderFooter();
+
+      document.getElementById("hero-vm-badge").textContent =
+        `${SITE_CONFIG.vm.machineType} · ${SITE_CONFIG.vm.ip}`;
+      document.getElementById("hero-desc").textContent = SITE_CONFIG.site.description;
+      document.getElementById("hero-repo-btn").href =
+        `https://github.com/${SITE_CONFIG.github.owner}/${SITE_CONFIG.github.repo}`;
+
+      function renderLinks() {
+        const container = document.getElementById("links-container");
+        clear(container);
+
+        const categories = [...new Set(SITE_CONFIG.links.map((l) => l.category || "Links"))];
+        for (const category of categories) {
+          const items = SITE_CONFIG.links.filter(
+            (l) => (l.category || "Links") === category
+          );
+
+          container.appendChild(
+            el("section", {}, [
+              el("div", { class: "section-header" }, [
+                el("h2", { text: category }),
+                el("span", {
+                  class: "section-meta",
+                  text: "Configured in public/config.js",
+                }),
+              ]),
+              el(
+                "div",
+                { class: "grid" },
+                items.map((item) => {
+                  const linkAttrs = {
+                    class: `card card-link${item.featured ? " featured" : ""}`,
+                    href: item.href,
+                  };
+                  if (item.external) {
+                    linkAttrs.target = "_blank";
+                    linkAttrs.rel = "noopener noreferrer";
+                  }
+                  return el("a", linkAttrs, [
+                    el("div", {}, [
+                      el("div", { class: "card-top" }, [
+                        el("h3", { class: "card-title", text: item.title }),
+                        item.badge
+                          ? el("span", {
+                              class: `pill${item.featured ? " accent" : ""}`,
+                              text: item.badge,
+                            })
+                          : null,
+                      ]),
+                      el("p", { class: "card-desc", text: item.description }),
+                    ]),
+                    el("div", { class: "card-foot" }, [
+                      el("span", { class: "mono", text: item.href }),
+                      el("span", { text: item.external ? "↗" : "→" }),
+                    ]),
+                  ]);
+                })
+              ),
+            ])
+          );
+        }
+      }
+
+      async function loadSnapshot() {
+        const apiBase = getApiBase();
+        const sourceEl = document.getElementById("snapshot-source");
+        sourceEl.textContent = `API: ${apiBase}/status`;
+
+        try {
+          const data = await fetchJson(`${apiBase}/status`, { timeoutMs: 6000 });
+          document.getElementById("snap-os").textContent = data.system?.os || "Linux";
+          document.getElementById("snap-arch").textContent =
+            `${data.machine || SITE_CONFIG.vm.name} · ${data.system?.architecture || "amd64"}`;
+          document.getElementById("snap-uptime").textContent =
+            data.system?.uptime || "—";
+          document.getElementById("snap-kernel").textContent =
+            data.system?.kernel || "—";
+          document.getElementById("snap-rate").textContent =
+            data.tuptime?.uptime_rate_formatted || "—";
+          document.getElementById("snap-life").textContent = data.tuptime?.available
+            ? `Life: ${data.tuptime.system_life} (${data.tuptime.startups} starts)`
+            : "tuptime unavailable";
+          document.getElementById("snap-version").textContent =
+            data.versions?.status || "—";
+          document.getElementById("snap-updates").textContent =
+            data.updates?.message || "Up to date";
+        } catch (err) {
+          document.getElementById("snap-os").textContent = "Offline";
+          document.getElementById("snap-arch").textContent =
+            "Could not reach VM API from this origin";
+          document.getElementById("snap-uptime").textContent = "—";
+          document.getElementById("snap-kernel").textContent = err.message;
+          document.getElementById("snap-rate").textContent = "—";
+          document.getElementById("snap-life").textContent = "Open /status for diagnostics";
+          document.getElementById("snap-version").textContent = "—";
+          document.getElementById("snap-updates").textContent = "—";
+        }
+      }
+
+      renderLinks();
+      loadSnapshot();
+    </script>
+  </body>
+</html>

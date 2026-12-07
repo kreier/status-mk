@@ -1,0 +1,48 @@
+name: CI Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Validate static site, configs, and ADRs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate JSON files
+        run: |
+          python3 -m json.tool firebase.json > /dev/null
+          python3 -m json.tool .firebaserc > /dev/null
+
+      - name: Validate JavaScript module syntax
+        run: |
+          node --check public/config.js
+          node --check public/assets/app.js
+          node --check public/status/status.js
+          node --check public/workflows/workflows.js
+
+      - name: Verify required files and ADR index
+        run: |
+          for file in AGENTS.md README.md firebase.json .firebaserc \
+            public/index.html public/status/index.html public/workflows/index.html \
+            docs/adr/README.md; do
+            test -f "$file" || { echo "Missing required file: $file"; exit 1; }
+          done
+
+          for adr in docs/adr/[0-9][0-9][0-9][0-9]-*.md; do
+            base=$(basename "$adr")
+            grep -q "$base" docs/adr/README.md || {
+              echo "ADR $base is not indexed in docs/adr/README.md"
+              exit 1
+            }
+          done

@@ -53,3 +53,8 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# Firebase Hosting
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
