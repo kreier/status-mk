@@ -45,10 +45,20 @@ export const SITE_CONFIG = {
     {
       title: "Live VM Status",
       description:
-        "Real-time host metrics, tuptime history, 90-day timeline, and 52-week availability grid served at /status.",
+        "Upstream kreier/status dashboard served via us-west1 reverse proxy at /status.",
       href: "/status",
       category: "Core",
-      badge: "Live API",
+      badge: "Proxied",
+      external: false,
+      featured: true,
+    },
+    {
+      title: "Googletrans Test",
+      description:
+        "Translation service (ghcr.io/kreier/googletrans-test) served via us-west1 reverse proxy at /googletrans-test.",
+      href: "/googletrans-test",
+      category: "Core",
+      badge: "Proxied",
       external: false,
       featured: true,
     },

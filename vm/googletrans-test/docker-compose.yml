@@ -1,0 +1,8 @@
+services:
+  googletrans-test:
+    image: ghcr.io/kreier/googletrans-test:latest
+    container_name: googletrans-test
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${GOOGLETRANS_HOST_PORT:-8081}:${GOOGLETRANS_CONTAINER_PORT:-8080}"
+    mem_limit: 256m

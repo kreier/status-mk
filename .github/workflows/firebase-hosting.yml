@@ -49,6 +49,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
       - name: Check Firebase service account secret
         id: check_secret
         env:
@@ -61,11 +66,16 @@ jobs:
             echo "::notice::FIREBASE_SERVICE_ACCOUNT_STATUS_MK secret is not set; skipping live deploy."
           fi
 
-      - name: Deploy live to Firebase Hosting
+      - name: Install functions dependencies
         if: steps.check_secret.outputs.configured == 'true'
-        uses: FirebaseExtended/action-hosting-deploy@v0
-        with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_STATUS_MK }}
-          channelId: live
-          projectId: status-mk
+        run: npm --prefix functions ci --omit=dev || npm --prefix functions install --omit=dev
+
+      - name: Deploy Functions and Hosting to Firebase
+        if: steps.check_secret.outputs.configured == 'true'
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_STATUS_MK }}
+        run: |
+          printf '%s' "$SA" > "$RUNNER_TEMP/firebase-sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
+          npx --yes firebase-tools deploy --only functions,hosting --project status-mk --non-interactive
+          rm -f "$RUNNER_TEMP/firebase-sa.json"
