@@ -55,8 +55,8 @@ export const SITE_CONFIG = {
     {
       title: "Googletrans Test",
       description:
-        "Translation service (ghcr.io/kreier/googletrans-test) served via us-west1 reverse proxy at /translate.",
-      href: "/translate",
+        "Translation service (ghcr.io/kreier/googletrans-test) served via us-west1 reverse proxy at /googletrans-test.",
+      href: "/googletrans-test",
       category: "Core",
       badge: "Proxied",
       external: false,
