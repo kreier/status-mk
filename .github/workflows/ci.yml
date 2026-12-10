@@ -36,7 +36,7 @@ jobs:
         run: |
           for file in AGENTS.md README.md firebase.json .firebaserc \
             functions/package.json functions/index.js \
-            vm/docker-compose.yml vm/Caddyfile \
+            vm/status/docker-compose.yml vm/googletrans-test/docker-compose.yml vm/Caddyfile \
             public/index.html public/workflows/index.html \
             docs/pages/index.html docs/adr/README.md; do
             test -f "$file" || { echo "Missing required file: $file"; exit 1; }

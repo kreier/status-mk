@@ -1,32 +1,31 @@
 # VM Deployment & Verification (`instance-20261206-065442`, `us-west1`)
 
-Configuration and setup script for organizing the Google Cloud `e2-micro` VM (2 vCPUs, 1 GB RAM + swap) under `/srv/status-mk/`.
+Configuration and setup script for the Google Cloud `e2-micro` VM (2 vCPUs, 1 GB RAM + swap), following a per-container `/srv/<service>/` layout.
 
 ## Directory Layout on the VM
 
 ```text
-/srv/status-mk/
-├── .env                 # Port overrides (created by vm/setup-srv.sh)
-└── docker-compose.yml   # status (127.0.0.1:8080) + googletrans-test (127.0.0.1:8081)
+/srv/
+├── status/
+│   └── docker-compose.yml   # Existing kreier/status (127.0.0.1:8080)
+└── googletrans-test/
+    ├── .env                 # Port overrides (created by vm/setup-srv.sh)
+    └── docker-compose.yml   # ghcr.io/kreier/googletrans-test (127.0.0.1:8081)
 ```
 
-## 1. Set Up `/srv/status-mk/` on the VM
+## 1. Set Up `/srv/googletrans-test/` on the VM
 
-Clone or pull `kreier/status-mk` (branch `feat/vm-proxy` while staging, or `main` after merge). If `status` is already running from another directory under `/srv` (for example `/srv/status/docker-compose.yml` or `/srv/docker-compose.yml`), stop it first so port `8080` is free before starting the unified `/srv/status-mk/docker-compose.yml`:
+Clone or pull `kreier/status-mk` (branch `feat/vm-proxy` while staging, or `main` after merge), then run:
 
 ```bash
-# Check where status is currently running under /srv and stop it if needed:
-ls -la /srv
-# docker compose -f /srv/docker-compose.yml down   # or: docker stop status && docker rm status
-
 sudo bash vm/setup-srv.sh
 ```
 
-`vm/setup-srv.sh` will:
-1. Create `/srv/status-mk/` and copy `vm/docker-compose.yml` into it.
-2. Pull `ghcr.io/kreier/status:latest` and `ghcr.io/kreier/googletrans-test:latest`.
-3. Print `ExposedPorts` for `googletrans-test` and create `/srv/status-mk/.env` (edit `GOOGLETRANS_CONTAINER_PORT` if it is not `8080`, then re-run `docker compose -f /srv/status-mk/docker-compose.yml up -d`).
-4. Start both containers bound to `127.0.0.1`.
+`vm/setup-srv.sh` leaves `/srv/status/` untouched and:
+1. Creates `/srv/googletrans-test/` and copies `vm/googletrans-test/docker-compose.yml` into it.
+2. Pulls `ghcr.io/kreier/googletrans-test:latest` and prints its `ExposedPorts`.
+3. Creates `/srv/googletrans-test/.env` (update `GOOGLETRANS_CONTAINER_PORT` if `ExposedPorts` is not `8080`, then re-run `docker compose -f /srv/googletrans-test/docker-compose.yml --env-file /srv/googletrans-test/.env up -d`).
+4. Starts `googletrans-test` bound to `127.0.0.1:8081`.
 
 ## 2. Update Caddy on the VM
 
