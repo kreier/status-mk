@@ -4,7 +4,7 @@ Configuration templates for the Google Cloud `e2-micro` VM (2 vCPUs, 1 GB RAM + 
 
 ## 1. Apply on the VM
 
-Copy `vm/docker-compose.yml` and `vm/Caddyfile` to the VM (for example `/opt/status-mk/` and `/etc/caddy/Caddyfile`).
+Copy `vm/docker-compose.yml` and `vm/Caddyfile` to the VM (under `/src` alongside the existing `status` setup, and `/etc/caddy/Caddyfile`).
 
 If `ghcr.io/kreier/googletrans-test:latest` listens on a port other than `8080`, inspect its exposed port and set `GOOGLETRANS_CONTAINER_PORT` in `.env`:
 
