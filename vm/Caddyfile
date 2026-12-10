@@ -1,0 +1,21 @@
+{$VM_IP:35.212.217.31}.sslip.io {
+	encode gzip
+
+	# kreier/status service (mounted at /status)
+	handle /status* {
+		reverse_proxy 127.0.0.1:8080
+	}
+
+	# kreier/googletrans-test service (strips /translate prefix; switch to `handle` if app expects /translate)
+	handle_path /translate* {
+		reverse_proxy 127.0.0.1:8081
+	}
+
+	handle_path /googletrans-test* {
+		reverse_proxy 127.0.0.1:8081
+	}
+
+	handle {
+		respond "status-mk VM upstream" 200
+	}
+}

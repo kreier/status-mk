@@ -23,18 +23,21 @@ jobs:
         run: |
           python3 -m json.tool firebase.json > /dev/null
           python3 -m json.tool .firebaserc > /dev/null
+          python3 -m json.tool functions/package.json > /dev/null
 
-      - name: Validate JavaScript module syntax
+      - name: Validate JavaScript syntax
         run: |
           node --check public/config.js
           node --check public/assets/app.js
-          node --check public/status/status.js
           node --check public/workflows/workflows.js
+          node --check functions/index.js
 
       - name: Verify required files and ADR index
         run: |
           for file in AGENTS.md README.md firebase.json .firebaserc \
-            public/index.html public/status/index.html public/workflows/index.html \
+            functions/package.json functions/index.js \
+            vm/docker-compose.yml vm/Caddyfile \
+            public/index.html public/workflows/index.html \
             docs/pages/index.html docs/adr/README.md; do
             test -f "$file" || { echo "Missing required file: $file"; exit 1; }
           done
