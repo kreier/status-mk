@@ -12,11 +12,12 @@ Configuration and setup script for organizing the Google Cloud `e2-micro` VM (2 
 
 ## 1. Set Up `/srv/status-mk/` on the VM
 
-Clone or pull `kreier/status-mk` (branch `feat/vm-proxy` while staging, or `main` after merge), and if `status` is currently running from `/src`, stop the old container first so port `8080` is free:
+Clone or pull `kreier/status-mk` (branch `feat/vm-proxy` while staging, or `main` after merge). If `status` is already running from another directory under `/srv` (for example `/srv/status/docker-compose.yml` or `/srv/docker-compose.yml`), stop it first so port `8080` is free before starting the unified `/srv/status-mk/docker-compose.yml`:
 
 ```bash
-# On the VM (if status is currently running from /src):
-# docker compose -f /src/docker-compose.yml down   # or: docker stop status && docker rm status
+# Check where status is currently running under /srv and stop it if needed:
+ls -la /srv
+# docker compose -f /srv/docker-compose.yml down   # or: docker stop status && docker rm status
 
 sudo bash vm/setup-srv.sh
 ```
