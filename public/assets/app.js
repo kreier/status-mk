@@ -78,10 +78,14 @@ export function renderHeader(activePath) {
 
   const currentTheme = initTheme();
 
-  const navItems = [
+  const portalNavItems = [
     { label: "Overview", href: "/" },
-    { label: "VM Status", href: "/status" },
     { label: "Workflows", href: "/workflows" },
+  ];
+
+  const containerNavItems = [
+    { label: "Status UI ↗", href: "/status" },
+    { label: "Googletrans ↗", href: "/googletrans-test" },
   ];
 
   const themeBtn = el(
@@ -116,13 +120,24 @@ export function renderHeader(activePath) {
       el(
         "nav",
         { class: "nav-links", "aria-label": "Primary" },
-        navItems.map((item) =>
-          el("a", {
-            class: `nav-link${activePath === item.href ? " active" : ""}`,
-            href: item.href,
-            text: item.label,
-          })
-        )
+        [
+          ...portalNavItems.map((item) =>
+            el("a", {
+              class: `nav-link${activePath === item.href ? " active" : ""}`,
+              href: item.href,
+              text: item.label,
+            })
+          ),
+          el("span", { class: "nav-divider", "aria-hidden": "true" }),
+          ...containerNavItems.map((item) =>
+            el("a", {
+              class: `nav-link nav-container${activePath === item.href ? " active" : ""}`,
+              href: item.href,
+              title: "Opens standalone container UI (separate app layout)",
+              text: item.label,
+            })
+          ),
+        ]
       ),
       el("div", { class: "nav-actions" }, [
         el(
@@ -180,8 +195,9 @@ export function renderFooter() {
         text: `${SITE_CONFIG.site.domain} · ${SITE_CONFIG.vm.machineType} (${SITE_CONFIG.vm.ip})`,
       }),
       el("div", { class: "footer-links" }, [
-        el("a", { href: "/status", text: "/status" }),
         el("a", { href: "/workflows", text: "/workflows" }),
+        el("a", { href: "/status", text: "/status ↗" }),
+        el("a", { href: "/googletrans-test", text: "/googletrans-test ↗" }),
         el("a", {
           href: repoUrl,
           target: "_blank",

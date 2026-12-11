@@ -30,8 +30,21 @@
         </p>
 
         <div class="hero-actions">
-          <a class="btn btn-primary" href="/status">Open Live /status Dashboard</a>
-          <a class="btn" href="/workflows">GitHub Actions Workflows</a>
+          <a class="btn btn-primary" href="/workflows">GitHub Actions Workflows</a>
+          <a
+            class="btn btn-container"
+            href="/status"
+            title="Opens standalone kreier/status container UI"
+          >
+            Status Container UI ↗
+          </a>
+          <a
+            class="btn btn-container"
+            href="/googletrans-test"
+            title="Opens standalone googletrans-test container UI"
+          >
+            Googletrans Container UI ↗
+          </a>
           <a
             class="btn"
             id="hero-repo-btn"
@@ -71,6 +84,70 @@
             <div class="stat-value" id="snap-version">—</div>
             <div class="stat-sub" id="snap-updates">Checking updates…</div>
           </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="services-heading">
+        <div class="section-header">
+          <h2 id="services-heading">Container APIs (Portal View)</h2>
+          <span class="section-meta">
+            Live container JSON rendered in portal style · dashed links open standalone container UIs
+          </span>
+        </div>
+
+        <div class="grid-2" id="services-grid">
+          <article class="card" id="service-status-card">
+            <div class="card-top">
+              <h3 class="card-title">kreier/status</h3>
+              <span class="pill" id="svc-status-pill">
+                <span class="dot"></span>
+                <span>Loading…</span>
+              </span>
+            </div>
+            <p class="card-desc">
+              System telemetry API rendered inside the portal theme.
+            </p>
+            <dl class="kv-list" id="svc-status-kv" style="margin-top: 0.9rem">
+              <div class="kv-row">
+                <dt class="kv-key">Endpoint</dt>
+                <dd class="kv-val">/status/api/status</dd>
+              </div>
+              <div class="kv-row">
+                <dt class="kv-key">Machine</dt>
+                <dd class="kv-val" id="svc-status-machine">—</dd>
+              </div>
+              <div class="kv-row">
+                <dt class="kv-key">Uptime</dt>
+                <dd class="kv-val" id="svc-status-uptime">—</dd>
+              </div>
+              <div class="kv-row">
+                <dt class="kv-key">Availability</dt>
+                <dd class="kv-val" id="svc-status-rate">—</dd>
+              </div>
+            </dl>
+            <div class="card-foot" style="margin-top: 0.9rem">
+              <span class="mono">/status</span>
+              <a class="pill container-pill" href="/status">Open standalone UI ↗</a>
+            </div>
+          </article>
+
+          <article class="card" id="service-googletrans-card">
+            <div class="card-top">
+              <h3 class="card-title">kreier/googletrans-test</h3>
+              <span class="pill" id="svc-gt-pill">
+                <span class="dot"></span>
+                <span>Checking API…</span>
+              </span>
+            </div>
+            <p class="card-desc" id="svc-gt-desc">
+              Prepared for JSON API telemetry from the googletrans-test container.
+            </p>
+            <dl class="kv-list" id="svc-gt-kv" style="margin-top: 0.9rem"></dl>
+            <div class="card-foot" style="margin-top: 0.9rem">
+              <span class="mono">/googletrans-test</span>
+              <a class="pill container-pill" href="/googletrans-test">Open standalone UI ↗</a>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -122,21 +199,37 @@
                 "div",
                 { class: "grid" },
                 items.map((item) => {
+                  const cardClasses = [
+                    "card",
+                    "card-link",
+                    item.featured ? "featured" : "",
+                    item.container ? "container-ui" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ");
                   const linkAttrs = {
-                    class: `card card-link${item.featured ? " featured" : ""}`,
+                    class: cardClasses,
                     href: item.href,
                   };
                   if (item.external) {
                     linkAttrs.target = "_blank";
                     linkAttrs.rel = "noopener noreferrer";
                   }
+                  const badgeClass = item.container
+                    ? "pill container-pill"
+                    : `pill${item.featured ? " accent" : ""}`;
+                  const footCue = item.container
+                    ? "Opens container UI ↗"
+                    : item.external
+                      ? "External ↗"
+                      : "Portal page →";
                   return el("a", linkAttrs, [
                     el("div", {}, [
                       el("div", { class: "card-top" }, [
                         el("h3", { class: "card-title", text: item.title }),
                         item.badge
                           ? el("span", {
-                              class: `pill${item.featured ? " accent" : ""}`,
+                              class: badgeClass,
                               text: item.badge,
                             })
                           : null,
@@ -144,8 +237,8 @@
                       el("p", { class: "card-desc", text: item.description }),
                     ]),
                     el("div", { class: "card-foot" }, [
-                      el("span", { class: "mono", text: item.href }),
-                      el("span", { text: item.external ? "↗" : "→" }),
+                      el("span", { class: "mono", text: item.href, title: item.href }),
+                      el("span", { text: footCue }),
                     ]),
                   ]);
                 })
@@ -155,9 +248,22 @@
         }
       }
 
+      function renderKvRows(container, rows) {
+        clear(container);
+        for (const [key, val] of rows) {
+          container.appendChild(
+            el("div", { class: "kv-row" }, [
+              el("dt", { class: "kv-key", text: key }),
+              el("dd", { class: "kv-val", text: val }),
+            ])
+          );
+        }
+      }
+
       async function loadSnapshot() {
         const apiBase = getApiBase();
         const sourceEl = document.getElementById("snapshot-source");
+        const statusPill = document.getElementById("svc-status-pill");
         sourceEl.textContent = `API: ${apiBase}/status`;
 
         try {
@@ -178,6 +284,17 @@
             data.versions?.status || "—";
           document.getElementById("snap-updates").textContent =
             data.updates?.message || "Up to date";
+
+          statusPill.className = "pill ok";
+          clear(statusPill);
+          statusPill.appendChild(el("span", { class: "dot pulse" }));
+          statusPill.appendChild(el("span", { text: "Online" }));
+          document.getElementById("svc-status-machine").textContent =
+            data.machine || SITE_CONFIG.vm.name;
+          document.getElementById("svc-status-uptime").textContent =
+            data.system?.uptime || "—";
+          document.getElementById("svc-status-rate").textContent =
+            data.tuptime?.uptime_rate_formatted || "—";
         } catch (err) {
           document.getElementById("snap-os").textContent = "Offline";
           document.getElementById("snap-arch").textContent =
@@ -188,11 +305,51 @@
           document.getElementById("snap-life").textContent = "Open /status for diagnostics";
           document.getElementById("snap-version").textContent = "—";
           document.getElementById("snap-updates").textContent = "—";
+
+          statusPill.className = "pill err";
+          clear(statusPill);
+          statusPill.appendChild(el("span", { class: "dot" }));
+          statusPill.appendChild(el("span", { text: "Offline" }));
+        }
+      }
+
+      async function loadGoogletransService() {
+        const gtConfig = SITE_CONFIG.services?.googletrans || {
+          uiPath: "/googletrans-test",
+          apiUrl: "/googletrans-test/api/status",
+        };
+        const pill = document.getElementById("svc-gt-pill");
+        const kv = document.getElementById("svc-gt-kv");
+
+        try {
+          const data = await fetchJson(gtConfig.apiUrl, { timeoutMs: 4000 });
+          pill.className = "pill ok";
+          clear(pill);
+          pill.appendChild(el("span", { class: "dot pulse" }));
+          pill.appendChild(el("span", { text: "API Online" }));
+
+          const rows = [["Endpoint", gtConfig.apiUrl]];
+          for (const [k, v] of Object.entries(data || {}).slice(0, 4)) {
+            rows.push([k, typeof v === "object" ? JSON.stringify(v) : String(v)]);
+          }
+          renderKvRows(kv, rows);
+        } catch {
+          pill.className = "pill warn";
+          clear(pill);
+          pill.appendChild(el("span", { class: "dot" }));
+          pill.appendChild(el("span", { text: "No API yet" }));
+
+          renderKvRows(kv, [
+            ["Prepared Endpoint", gtConfig.apiUrl],
+            ["Container Image", "ghcr.io/kreier/googletrans-test"],
+            ["API Status", "Awaiting JSON endpoint"],
+          ]);
         }
       }
 
       renderLinks();
       loadSnapshot();
+      loadGoogletransService();
     </script>
   </body>
 </html>

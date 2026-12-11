@@ -138,6 +138,14 @@ pre,
   display: flex;
   align-items: center;
   gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.nav-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border-strong);
+  margin: 0 0.25rem;
 }
 
 .nav-link {
@@ -146,7 +154,8 @@ pre,
   font-size: 0.9rem;
   font-weight: 500;
   color: var(--text-muted);
-  transition: background 0.15s ease, color 0.15s ease;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .nav-link:hover {
@@ -157,7 +166,19 @@ pre,
 .nav-link.active {
   color: var(--text);
   background: var(--accent-soft);
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.nav-link.nav-container {
+  border: 1px dashed color-mix(in srgb, var(--indigo) 45%, var(--border));
+  background: color-mix(in srgb, var(--indigo) 8%, transparent);
+  color: var(--text-muted);
+}
+
+.nav-link.nav-container:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--indigo) 70%, var(--border));
+  background: color-mix(in srgb, var(--indigo) 16%, transparent);
 }
 
 .nav-actions {
@@ -218,6 +239,12 @@ pre,
   color: var(--accent);
   background: var(--accent-soft);
   border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.pill.container-pill {
+  color: var(--indigo);
+  background: color-mix(in srgb, var(--indigo) 14%, transparent);
+  border-color: color-mix(in srgb, var(--indigo) 40%, transparent);
 }
 
 .dot {
@@ -322,6 +349,17 @@ main {
   font-size: 0.82rem;
 }
 
+.btn-container {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--indigo) 55%, var(--border));
+  background: color-mix(in srgb, var(--indigo) 9%, var(--bg-card));
+}
+
+.btn-container:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--indigo) 80%, var(--border));
+  background: color-mix(in srgb, var(--indigo) 16%, var(--bg-card-hover));
+}
+
 /* Cards & Grids */
 .section-header {
   display: flex;
@@ -341,24 +379,26 @@ main {
 .section-meta {
   color: var(--text-dim);
   font-size: 0.85rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .grid {
   display: grid;
   gap: 1rem;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
 }
 
 .grid-2 {
   display: grid;
   gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
 }
 
 .grid-4 {
   display: grid;
   gap: 0.9rem;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
 }
 
 .card {
@@ -367,6 +407,8 @@ main {
   border-radius: var(--radius);
   padding: 1.2rem 1.25rem;
   box-shadow: var(--shadow);
+  min-width: 0;
+  overflow-wrap: anywhere;
   transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
 }
 
@@ -388,33 +430,70 @@ main {
   border-color: color-mix(in srgb, var(--accent) 32%, var(--border));
 }
 
+.card-link.container-ui {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--indigo) 55%, var(--border));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--indigo) 8%, var(--bg-card)),
+    var(--bg-card)
+  );
+}
+
+.card-link.container-ui:hover {
+  border-color: color-mix(in srgb, var(--indigo) 85%, var(--border));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--indigo) 14%, var(--bg-card-hover)),
+    var(--bg-card-hover)
+  );
+}
+
 .card-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .card-title {
   margin: 0;
   font-size: 1.05rem;
   font-weight: 650;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .card-desc {
   margin: 0.4rem 0 0;
   font-size: 0.9rem;
   color: var(--text-muted);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .card-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
   font-size: 0.8rem;
   color: var(--text-dim);
   padding-top: 0.5rem;
   border-top: 1px solid var(--border);
+}
+
+.card-foot .mono {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-foot > :last-child {
+  flex-shrink: 0;
 }
 
 /* Metrics */
@@ -430,12 +509,16 @@ main {
   font-size: 1.45rem;
   font-weight: 700;
   letter-spacing: -0.02em;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .stat-sub {
   font-size: 0.82rem;
   color: var(--text-muted);
   margin-top: 0.2rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* Key-Value List */

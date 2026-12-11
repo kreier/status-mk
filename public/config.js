@@ -30,6 +30,19 @@ export const SITE_CONFIG = {
     upstreamStatusRepo: "kreier/status",
   },
 
+  services: {
+    status: {
+      name: "kreier/status",
+      uiPath: "/status",
+      apiUrl: "https://35.212.217.31.sslip.io/status/api/status",
+    },
+    googletrans: {
+      name: "kreier/googletrans-test",
+      uiPath: "/googletrans-test",
+      apiUrl: "/googletrans-test/api/status",
+    },
+  },
+
   /**
    * Landing page link cards.
    * Each item supports:
@@ -45,20 +58,22 @@ export const SITE_CONFIG = {
     {
       title: "Live VM Status",
       description:
-        "Upstream kreier/status dashboard served via us-west1 reverse proxy at /status.",
+        "Standalone kreier/status container dashboard served via us-west1 reverse proxy (separate app layout).",
       href: "/status",
       category: "Core",
-      badge: "Proxied",
+      badge: "Container UI",
+      container: true,
       external: false,
       featured: true,
     },
     {
       title: "Googletrans Test",
       description:
-        "Translation service (ghcr.io/kreier/googletrans-test) served via us-west1 reverse proxy at /googletrans-test.",
+        "Standalone translation service (ghcr.io/kreier/googletrans-test) served via us-west1 reverse proxy (separate app layout).",
       href: "/googletrans-test",
       category: "Core",
-      badge: "Proxied",
+      badge: "Container UI",
+      container: true,
       external: false,
       featured: true,
     },
@@ -68,7 +83,8 @@ export const SITE_CONFIG = {
         "CI/CD pipeline architecture, validation checks, Firebase Hosting deploy status, and recent workflow runs.",
       href: "/workflows",
       category: "Core",
-      badge: "CI/CD",
+      badge: "Portal · CI/CD",
+      container: false,
       external: false,
       featured: true,
     },
